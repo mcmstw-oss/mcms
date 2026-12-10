@@ -38,7 +38,7 @@ h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
 .tabs a{flex:none;color:#cfc9dc;text-decoration:none;padding:12px 20px;border-radius:10px 10px 0 0;font-weight:700;min-height:44px}
 .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
 .tabs a:hover{color:#fff}.tabs a[aria-current=page]:hover{color:var(--ink)}
-.view[hidden]{display:none}
+[hidden]{display:none!important}
 .kpiband{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
 .ring{width:clamp(124px,15vw,160px);aspect-ratio:1;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -131,18 +131,15 @@ body.wait main,body.wait .tabs{display:none}
         <h1 id="title">專案</h1>
         <div class="client" id="client"></div>
       </div>
-      <div class="mode" id="modeBox" hidden>
-        <div class="seg" role="group" aria-label="檢視模式"><button id="mView" aria-pressed="true">客戶檢視</button><button id="mEdit" aria-pressed="false">編輯模式</button></div>
-      </div>
-    </div>
+          </div>
     <div class="notice" id="notice">載入中…</div>
-    <nav class="tabs" aria-label="分頁"><a href="#quote" id="tQuote">報價單</a><a href="#progress" id="tProg">專案進度</a></nav>
+    <nav class="tabs" aria-label="分頁"><a href="#progress" id="tProg">專案進度</a><a href="#quote" id="tQuote">報價單</a></nav>
   </div>
 </header>
 
 <p class="empty" id="empty">正在載入最新的報價與進度…</p>
 <main>
-<section class="view band" id="vQuote"><div class="wrap">
+<section class="view band" id="vQuote" hidden><div class="wrap">
   <div id="edQuote"></div>
   <article class="sheet">
     <div class="qhead">
@@ -159,7 +156,7 @@ body.wait main,body.wait .tabs{display:none}
   </article>
 </div></section>
 
-<section class="view" id="vProg" hidden>
+<section class="view" id="vProg">
   <div class="band"><div class="wrap">
     <div id="edProg"></div>
     <div class="kpiband"><div class="ring" id="ring"></div><div><h2 id="schTitle">專案進度</h2><p class="sub" id="schSub"></p><div class="kpis" id="kpis"></div></div></div>
@@ -173,11 +170,11 @@ body.wait main,body.wait .tabs{display:none}
   </div></div>
 </section>
 </main>
-<div class="savebar"><span id="saveMsg">編輯中</span><button id="undo">放棄變更</button><button class="pri" id="save">儲存</button><button id="exp">下載客戶版 HTML</button></div>
+<div hidden><button id="mView"></button><button id="mEdit"></button><span id="saveMsg"></span><button id="undo"></button><button id="save"></button><button id="exp"></button><span id="modeBox"></span></div>
 
 <script>
 {
-const SAMPLE={"company": {"name": "回憶製造機", "phone": "02-2555-0123", "email": "hello@example.com", "taxId": "12345678"}, "project": "婚禮紀錄影片與相本", "client": "陳先生與林小姐", "quoteNo": "Q-2026-1102", "quoteDate": "2026-11-02", "validDays": 30, "start": "2026-11-02", "end": "2027-02-26", "phases": [{"id": "p1", "name": "籌備規劃", "color": "c1"}, {"id": "p2", "name": "拍攝", "color": "c2"}, {"id": "p3", "name": "後製", "color": "c3"}, {"id": "p4", "name": "交付", "color": "c4"}], "tasks": [{"name": "需求訪談", "phase": "p1", "owner": "企劃", "start": "2026-11-02", "end": "2026-11-06", "progress": 100}, {"name": "簽約與訂金", "phase": "p1", "owner": "企劃", "start": "2026-11-09", "end": "2026-11-13", "progress": 100}, {"name": "拍攝腳本與場勘", "phase": "p1", "owner": "導演", "start": "2026-11-16", "end": "2026-11-27", "progress": 100}, {"name": "前導影片拍攝", "phase": "p2", "owner": "攝影師", "start": "2026-12-05", "end": "2026-12-07", "progress": 100}, {"name": "前導影片剪輯", "phase": "p2", "owner": "剪輯師", "start": "2026-12-08", "end": "2026-12-24", "progress": 40}, {"name": "婚禮當日拍攝", "phase": "p2", "owner": "攝影團隊", "start": "2027-01-16", "end": "2027-01-16", "progress": 0, "milestone": true}, {"name": "精華 MV 剪輯", "phase": "p3", "owner": "剪輯師", "start": "2027-01-18", "end": "2027-02-01", "progress": 0}, {"name": "挑片與修圖", "phase": "p3", "owner": "修圖師", "start": "2027-01-18", "end": "2027-02-05", "progress": 0}, {"name": "相本排版與確認", "phase": "p3", "owner": "設計師", "start": "2027-02-06", "end": "2027-02-16", "progress": 0}, {"name": "相本印製", "phase": "p4", "owner": "設計師", "start": "2027-02-17", "end": "2027-02-24", "progress": 0}, {"name": "成果交付", "phase": "p4", "owner": "企劃", "start": "2027-02-26", "end": "2027-02-26", "progress": 0, "milestone": true}], "items": [{"name": "前導影片（Love Story）", "desc": "2–3 分鐘，含腳本、半日外拍", "qty": 1, "unit": "式", "price": 28000}, {"name": "婚禮當日動態錄影", "desc": "雙機 8 小時，含收音", "qty": 1, "unit": "式", "price": 36000}, {"name": "婚禮當日平面攝影", "desc": "8 小時，精修 80 張", "qty": 1, "unit": "式", "price": 22000}, {"name": "精華 MV 剪輯", "desc": "3–5 分鐘，含配樂授權", "qty": 1, "unit": "支", "price": 12000}, {"name": "主相本", "desc": "30×30 cm，20 頁", "qty": 1, "unit": "本", "price": 9800}, {"name": "父母本", "desc": "20×20 cm，20 頁", "qty": 2, "unit": "本", "price": 3500}, {"name": "雲端相簿與原檔交付", "desc": "保存一年", "qty": 1, "unit": "式", "price": 0}], "discount": {"label": "套裝優惠", "amount": 6800}, "taxRate": 0.05, "payments": [{"name": "訂金", "pct": 30, "due": "2026-11-13", "paid": true}, {"name": "第二期", "pct": 40, "due": "2027-01-16", "paid": false}, {"name": "尾款", "pct": 30, "due": "2027-02-26", "paid": false}], "terms": ["報價有效期限 30 天，簽約後開始排程。", "影片含 2 次修改，超過次數每次另計 NT$ 2,000。", "拍攝地點超出雙北，交通與住宿實報實銷。", "因不可抗力需改期，訂金可保留一年。", "成品版權歸客戶所有，本工作室得以作品集形式展示（可申請不公開）。", "以上金額為新台幣，含 5% 營業稅。"], "updated": "2026-12-10", "publicId": "ini2m0eti5"};
+const SAMPLE={"company": {"name": "回憶製造機", "phone": "02-2555-0123", "email": "hello@example.com", "taxId": "12345678"}, "project": "婚禮紀錄影片與相本", "client": "陳先生與林小姐", "quoteNo": "Q-2026-1102", "quoteDate": "2026-11-02", "validDays": 30, "start": "2026-11-02", "end": "2027-02-26", "phases": [{"id": "p1", "name": "籌備規劃", "color": "c1"}, {"id": "p2", "name": "拍攝", "color": "c2"}, {"id": "p3", "name": "後製", "color": "c3"}, {"id": "p4", "name": "交付", "color": "c4"}], "tasks": [{"name": "需求訪談", "phase": "p1", "owner": "企劃", "start": "2026-11-02", "end": "2026-11-06", "progress": 100}, {"name": "簽約與訂金", "phase": "p1", "owner": "企劃", "start": "2026-11-09", "end": "2026-11-13", "progress": 100}, {"name": "拍攝腳本與場勘", "phase": "p1", "owner": "導演", "start": "2026-11-16", "end": "2026-11-27", "progress": 100}, {"name": "前導影片拍攝", "phase": "p2", "owner": "攝影師", "start": "2026-12-05", "end": "2026-12-07", "progress": 100}, {"name": "前導影片剪輯", "phase": "p2", "owner": "剪輯師", "start": "2026-12-08", "end": "2026-12-24", "progress": 40}, {"name": "婚禮當日拍攝", "phase": "p2", "owner": "攝影團隊", "start": "2027-01-16", "end": "2027-01-16", "progress": 0, "milestone": true}, {"name": "精華 MV 剪輯", "phase": "p3", "owner": "剪輯師", "start": "2027-01-18", "end": "2027-02-01", "progress": 0}, {"name": "挑片與修圖", "phase": "p3", "owner": "修圖師", "start": "2027-01-18", "end": "2027-02-05", "progress": 0}, {"name": "相本排版與確認", "phase": "p3", "owner": "設計師", "start": "2027-02-06", "end": "2027-02-16", "progress": 0}, {"name": "相本印製", "phase": "p4", "owner": "設計師", "start": "2027-02-17", "end": "2027-02-24", "progress": 0}, {"name": "成果交付", "phase": "p4", "owner": "企劃", "start": "2027-02-26", "end": "2027-02-26", "progress": 0, "milestone": true}], "items": [{"name": "前導影片（Love Story）", "desc": "2–3 分鐘，含腳本、半日外拍", "qty": 1, "unit": "式", "price": 28000}, {"name": "婚禮當日動態錄影", "desc": "雙機 8 小時，含收音", "qty": 1, "unit": "式", "price": 36000}, {"name": "婚禮當日平面攝影", "desc": "8 小時，精修 80 張", "qty": 1, "unit": "式", "price": 22000}, {"name": "精華 MV 剪輯", "desc": "3–5 分鐘，含配樂授權", "qty": 1, "unit": "支", "price": 12000}, {"name": "主相本", "desc": "30×30 cm，20 頁", "qty": 1, "unit": "本", "price": 9800}, {"name": "父母本", "desc": "20×20 cm，20 頁", "qty": 2, "unit": "本", "price": 3500}, {"name": "雲端相簿與原檔交付", "desc": "保存一年", "qty": 1, "unit": "式", "price": 0}], "discount": {"label": "套裝優惠", "amount": 6800}, "taxRate": 0.05, "payments": [{"name": "訂金", "pct": 30, "due": "2026-11-13", "paid": true}, {"name": "第二期", "pct": 40, "due": "2027-01-16", "paid": false}, {"name": "尾款", "pct": 30, "due": "2027-02-26", "paid": false}], "terms": ["報價有效期限 30 天，簽約後開始排程。", "影片含 2 次修改，超過次數每次另計 NT$ 2,000。", "拍攝地點超出雙北，交通與住宿實報實銷。", "因不可抗力需改期，訂金可保留一年。", "成品版權歸客戶所有，本工作室得以作品集形式展示（可申請不公開）。", "以上金額為新台幣，含 5% 營業稅。"], "updated": "2026-12-11", "publicId": "ini2m0eti5"};
 const PUB="https://mcmstw-oss.github.io/mcms/";
 const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]).join("");
 const COLORS=[["c1","灰藍"],["c2","藍"],["c3","琥珀"],["c4","青綠"],["c5","桃紅"]];
@@ -304,7 +301,7 @@ $("save").addEventListener("click",async()=>{if(!ref||saving)return;saving=true;
   saving=false});
 
 /* ---------- export static client page ---------- */
-const ROUTER='{const r=()=>{const p=location.hash==="#progress";document.getElementById("vQuote").hidden=p;document.getElementById("vProg").hidden=!p;document.getElementById("tQuote").setAttribute("aria-current",p?"false":"page");document.getElementById("tProg").setAttribute("aria-current",p?"page":"false")};addEventListener("hashchange",r);r()}';
+const ROUTER='{const r=()=>{const p=location.hash!=="#quote";document.getElementById("vQuote").hidden=p;document.getElementById("vProg").hidden=!p;document.getElementById("tQuote").setAttribute("aria-current",p?"false":"page");document.getElementById("tProg").setAttribute("aria-current",p?"page":"false")};addEventListener("hashchange",r);r()}';
 function buildExport(){
   const wasE=editing;editing=false;renderEditors();renderAll();
   const h=document.documentElement.cloneNode(true);
@@ -324,7 +321,7 @@ $("exp").addEventListener("click",async()=>{
 });
 
 /* ---------- routing ---------- */
-function route(){const v=location.hash==="#progress"?"progress":"quote";
+function route(){const v=location.hash==="#quote"?"quote":"progress";
   $("vQuote").hidden=v!=="quote";$("vProg").hidden=v!=="progress";
   $("tQuote").toggleAttribute("aria-current",v==="quote");$("tProg").toggleAttribute("aria-current",v==="progress");
   if(v==="quote")$("tQuote").setAttribute("aria-current","page");else $("tProg").setAttribute("aria-current","page");}
