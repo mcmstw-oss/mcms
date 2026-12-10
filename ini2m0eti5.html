@@ -11,10 +11,10 @@
 /* VOICE  工作文件，給客戶看：清楚、溫暖、可信
    IDEA   一卷電影底片：頂部是底片條，報價與進度像兩格分開的畫面
    PICTURE 進度頁：完成率圓環＋甘特圖；報價頁：一張排版整齊的報價單
-   COLOUR 白底、墨色、底片紅 #ff5a3c 為重點，藍／琥珀／青綠區分階段
+   COLOUR 白底、墨色；主色與重點色由專案資料 theme 決定（預設底片黑＋底片紅），藍／琥珀／青綠區分階段
    TYPE   Noto Sans TC 900 標題 + Noto Sans TC 內文
    LAYOUT 頂部深色條含分頁與模式切換；編輯面板在上、即時預覽在下；手機堆疊 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15131b);--ink:light-dark(#1d1b26,#f1eef6);--mut:light-dark(#5f5b6e,#a9a4b8);--line:light-dark(#e6e3ec,#2d2a37);--soft:light-dark(#f5f3f8,#1e1b26);--film:#1d1b26;--acc:#ff5a3c;--c1:#7d86a8;--c2:#2f6fde;--c3:#e89a0c;--c4:#14a085;--c5:#c2449a}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15131b);--ink:light-dark(#1d1b26,#f1eef6);--mut:light-dark(#5f5b6e,#a9a4b8);--line:light-dark(#e6e3ec,#2d2a37);--soft:light-dark(#f5f3f8,#1e1b26);--film:#1d1b26;--acc:#ff5a3c;--accink:#fff;--warn:#e5484d;--c1:#7d86a8;--c2:#2f6fde;--c3:#e89a0c;--c4:#14a085;--c5:#c2449a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
@@ -25,13 +25,13 @@ h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
 .sub{color:var(--mut);margin:0 0 20px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .top{background:var(--film);color:#f4f1f8;position:relative;padding:22px max(5vw,16px) 0}
-.top::before{content:"";position:absolute;left:0;right:0;top:6px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 10px,#3b3748 10px 24px,transparent 24px 34px)}
+.top::before{content:"";position:absolute;left:0;right:0;top:6px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 10px,color-mix(in srgb,var(--film),#fff 16%) 10px 24px,transparent 24px 34px)}
 .tophd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;padding-top:6px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:#ffb3a3;font-size:15px;margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:color-mix(in srgb,var(--acc),#fff 45%);font-size:15px;margin-bottom:6px}
 .top h1{font-size:clamp(26px,3.6vw,40px)}
 .client{color:#cfc9dc;margin-top:4px}
 .mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.seg{display:inline-flex;background:#2c2938;border-radius:10px;padding:3px}
+.seg{display:inline-flex;background:color-mix(in srgb,var(--film),#fff 12%);border-radius:10px;padding:3px}
 .seg button{background:transparent;border:0;color:#cfc9dc;min-height:38px;padding:6px 14px}
 .seg button[aria-pressed=true]{background:#f4f1f8;color:#1d1b26;font-weight:700}
 .tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
@@ -58,10 +58,10 @@ h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
 .gl{position:absolute;top:0;bottom:0;left:var(--lab);right:0;pointer-events:none}
 .gl .m{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
 .gl .today{position:absolute;top:0;bottom:0;border-left:2px solid var(--acc)}
-.gl .today span{position:absolute;top:-26px;left:-1px;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.gl .today span{position:absolute;top:-26px;left:-1px;transform:translateX(-50%);background:var(--acc);color:var(--accink);font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
 .bar{position:absolute;top:50%;height:18px;transform:translateY(-50%);border-radius:5px;background:color-mix(in srgb,var(--c) 28%,var(--bg));overflow:hidden;min-width:6px}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--c)}
-.bar.late{outline:2px solid var(--acc);outline-offset:1px}
+.bar.late{outline:2px solid var(--warn);outline-offset:1px}
 .dia{position:absolute;top:50%;width:16px;height:16px;transform:translate(-50%,-50%) rotate(45deg);background:var(--c);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--c)}
 .dia.todo{background:var(--bg)}
 .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px;margin-bottom:24px}
@@ -78,14 +78,14 @@ td.r,th.r{text-align:right}
 .s-done{background:color-mix(in srgb,var(--c4) 18%,transparent);color:light-dark(#0b6e5b,#5fd3b8)}
 .s-doing{background:color-mix(in srgb,var(--c2) 18%,transparent);color:light-dark(#1f56b5,#8db4ff)}
 .s-todo{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--mut)}
-.s-late{background:color-mix(in srgb,var(--acc) 18%,transparent);color:light-dark(#c23a1d,#ff9a85)}
+.s-late{background:color-mix(in srgb,var(--warn) 18%,transparent);color:light-dark(#c23a1d,#ff9a85)}
 .pg{display:flex;align-items:center;gap:8px}.pg .meter{flex:1;min-width:50px}
 .desc{display:block;font-size:14px;color:var(--mut)}
 .sheet{border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,36px);background:var(--bg)}
 .qhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:8px}
 .qhead h2{font-size:clamp(26px,3vw,34px)}
 .qhead dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0;font-size:15px}
-.qhead dt{color:var(--mut)}.qhead dd{margin:0;text-align:right}
+.qhead dt{color:var(--mut);white-space:nowrap}.qhead dd{margin:0;text-align:right;max-width:22em}
 .quote{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:12px}
 .tot{border-radius:12px;padding:18px;background:var(--soft)}
 .tot div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
@@ -97,7 +97,7 @@ td.r,th.r{text-align:right}
 .terms li{margin-bottom:4px}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:24px;padding-top:14px;color:var(--mut);font-size:14px}
 .scroll{overflow-x:auto}
-.ed{background:light-dark(#fff6f2,#241a1a);border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:14px;padding:18px;margin-bottom:28px}
+.ed{background:color-mix(in srgb,var(--acc) 7%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:14px;padding:18px;margin-bottom:28px}
 .ed h3{font-size:18px;margin:18px 0 8px}.ed h3:first-child{margin-top:0}
 .ed .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px 16px}
 .ed label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
@@ -106,7 +106,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
 textarea{min-height:120px}
 button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
 button.x{min-height:40px;padding:4px 10px;color:var(--mut)}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -127,7 +127,7 @@ body.wait main,body.wait .tabs{display:none}
   <div class="wrap">
     <div class="tophd">
       <div>
-        <div class="brand"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="5" width="24" height="17" rx="4" fill="#ff5a3c"/><circle cx="13" cy="13.5" r="5.2" fill="#1d1b26"/><circle cx="13" cy="13.5" r="2.4" fill="#ffb3a3"/><rect x="5" y="2" width="7" height="4" rx="1.5" fill="#ff5a3c"/></svg><span id="coName">回憶製造機</span></div>
+        <div class="brand"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="5" width="24" height="17" rx="4" fill="var(--acc)"/><circle cx="13" cy="13.5" r="5.2" fill="var(--film)"/><circle cx="13" cy="13.5" r="2.4" fill="#fff"/><rect x="5" y="2" width="7" height="4" rx="1.5" fill="var(--acc)"/></svg><span id="coName">回憶製造機</span></div>
         <h1 id="title">專案</h1>
         <div class="client" id="client"></div>
       </div>
@@ -201,15 +201,18 @@ function money3(X){const items=X.items||[];const sub=items.reduce((s,i)=>s+(+i.q
 
 /* ---------- client views ---------- */
 function renderHead(X){
+  const hx=v=>/^#[0-9a-fA-F]{6}$/.test(v||"")?v:null;const th=X.theme||{};const rs=document.documentElement.style;
+  rs.setProperty("--film",hx(th.main)||"#1d1b26");rs.setProperty("--acc",hx(th.accent)||"#ff5a3c");
+  const ac=hx(th.accent)||"#ff5a3c";const L=[1,3,5].map(i=>parseInt(ac.substr(i,2),16)).reduce((a,v,i)=>a+v*[.299,.587,.114][i],0);rs.setProperty("--accink",L>160?"#1d1b26":"#fff");
   document.title=(X.project||"專案")+"｜報價與進度";
   $("title").textContent=X.project||"專案";
-  $("client").textContent="客戶："+(X.client||"");
+  $("client").textContent=["客戶："+(X.client||""),X.eventInfo,X.venue].filter(Boolean).join("・");
   $("coName").textContent=X.company?.name||"回憶製造機";
 }
 function renderQuote(X){
   const m=money3(X);const vd=pd(X.quoteDate);vd.setDate(vd.getDate()+(+X.validDays||30));
   $("qProj").textContent=(X.project||"")+"・"+(X.client||"");
-  $("qMeta").innerHTML=[["單號",esc(X.quoteNo)],["報價日",ymd(X.quoteDate)],["有效至",ymd(iso(vd))]].map(([a,b])=>`<dt>${a}</dt><dd class="num">${b}</dd>`).join("");
+  $("qMeta").innerHTML=[["單號",esc(X.quoteNo)],["報價日",ymd(X.quoteDate)],["有效至",ymd(iso(vd))],...(X.eventInfo?[["活動時間",esc(X.eventInfo)]]:[]),...(X.venue?[["地點",esc(X.venue)]]:[])].map(([a,b])=>`<dt>${a}</dt><dd class="num">${b}</dd>`).join("");
   $("qTable").innerHTML=`<thead><tr><th>項目</th><th class="r">數量</th><th class="r">單價</th><th class="r">小計</th></tr></thead><tbody>`+
     m.items.map(i=>{const st=(+i.qty||0)*(+i.price||0);return `<tr><td><b>${esc(i.name)}</b><span class="desc">${esc(i.desc)}</span></td><td class="r num">${esc(i.qty)} ${esc(i.unit)}</td><td class="r num">${+i.price?money(i.price):"贈送"}</td><td class="r num">${st?money(st):"—"}</td></tr>`}).join("")+`</tbody>`;
   $("tot").innerHTML=`<div><span>小計</span><span class="num">${money(m.sub)}</span></div>${m.disc?`<div><span>${esc(X.discount.label||"折扣")}</span><span class="num">− ${money(m.disc)}</span></div>`:""}<div><span>營業稅 ${Math.round((+X.taxRate||0)*1000)/10}%</span><span class="num">${money(m.tax)}</span></div><div class="grand"><span>總計</span><span class="num">${money(m.total)}</span></div>`;
@@ -223,7 +226,7 @@ function renderProg(X){
   const col=id=>"var(--"+(ph[id]?.color||"c1")+")";
   const pct=Math.round(wsum(tasks));const m=money3(X);
   const C=2*Math.PI*44;
-  $("ring").innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="color-mix(in srgb,var(--ink) 10%,transparent)" stroke-width="9"/><circle class="v" cx="50" cy="50" r="44" fill="none" stroke="#ff5a3c" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><b><span class="num">${pct}%</span><small>整體完成率</small></b>`;
+  $("ring").innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="color-mix(in srgb,var(--ink) 10%,transparent)" stroke-width="9"/><circle class="v" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><b><span class="num">${pct}%</span><small>整體完成率</small></b>`;
   const left=Math.ceil((pd(X.end)-T)/day);
   const open=tasks.filter(t=>prog(t)<100).sort((a,b)=>pd(a.start)-pd(b.start));
   const next=open.find(t=>t.milestone)||open[0];
@@ -244,7 +247,7 @@ function renderProg(X){
       return `<div class="grow"><div class="lab" title="${esc(t.name)}">${esc(t.name)}</div><div class="track">${mark}</div></div>`}).join("")});
   g+=`<div class="gl">${months.slice(1).map(d=>`<span class="m" style="left:${Xp(d)}%"></span>`).join("")}${T>=t0&&T<=t1?`<span class="today" style="left:${Xp(T)}%"><span>今天 ${T.getMonth()+1}/${T.getDate()}</span></span>`:""}</div>`;
   $("gantt").innerHTML=g;
-  $("legend").innerHTML=phases.map(p=>`<span><i style="background:${col(p.id)}"></i>${esc(p.name)}</span>`).join("")+`<span><i style="background:var(--acc);width:2px"></i>今天</span><span><i style="outline:2px solid var(--acc)"></i>延遲</span>`;
+  $("legend").innerHTML=phases.map(p=>`<span><i style="background:${col(p.id)}"></i>${esc(p.name)}</span>`).join("")+`<span><i style="background:var(--acc);width:2px"></i>今天</span><span><i style="outline:2px solid var(--warn)"></i>延遲</span>`;
   $("phases").innerHTML=phases.map(p=>{const ts=tasks.filter(t=>t.phase===p.id);if(!ts.length)return"";const v=Math.round(wsum(ts));
     const a=ts.map(t=>pd(t.start)).sort((x,y)=>x-y)[0],b=ts.map(t=>pd(t.end)).sort((x,y)=>y-x)[0];
     return `<div class="pc"><h3><span>${esc(p.name)}</span><span class="num">${v}%</span></h3><p>${a.getMonth()+1}/${a.getDate()} – ${b.getMonth()+1}/${b.getDate()}・${ts.length} 項任務</p><div class="meter"><i style="--c:${col(p.id)};width:${v}%"></i></div></div>`}).join("");
@@ -262,7 +265,7 @@ function rows(key,cols,list){
 function renderEditors(){
   if(!editing){$("edQuote").innerHTML="";$("edProg").innerHTML="";return}
   const X=D;
-  $("edQuote").innerHTML=`<div class="ed"><h3>客戶網址</h3><p class="desc" style="overflow-wrap:anywhere">${X.publicId?esc(PUB+X.publicId+".html")+"（按「下載客戶版 HTML」後，把檔案上傳到 GitHub 的 mcms repo 即可更新）":"第一次儲存後會產生專屬網址。"}</p><h3>基本資料</h3><div class="grid">${fld("專案名稱","project",X.project)}${fld("客戶","client",X.client)}${fld("報價單號","quoteNo",X.quoteNo)}${fld("報價日","quoteDate",X.quoteDate,"date")}${fld("有效天數","validDays",X.validDays,"number")}${fld("工作室名稱","company.name",X.company?.name)}${fld("統一編號","company.taxId",X.company?.taxId)}${fld("電話","company.phone",X.company?.phone)}${fld("Email","company.email",X.company?.email)}</div>
+  $("edQuote").innerHTML=`<div class="ed"><h3>客戶網址</h3><p class="desc" style="overflow-wrap:anywhere">${X.publicId?esc(PUB+X.publicId+".html")+"（按「下載客戶版 HTML」後，把檔案上傳到 GitHub 的 mcms repo 即可更新）":"第一次儲存後會產生專屬網址。"}</p><h3>基本資料</h3><div class="grid">${fld("專案名稱","project",X.project)}${fld("客戶","client",X.client)}${fld("活動時間","eventInfo",X.eventInfo)}${fld("地點","venue",X.venue)}${fld("報價單號","quoteNo",X.quoteNo)}${fld("報價日","quoteDate",X.quoteDate,"date")}${fld("有效天數","validDays",X.validDays,"number")}${fld("工作室名稱","company.name",X.company?.name)}${fld("統一編號","company.taxId",X.company?.taxId)}${fld("電話","company.phone",X.company?.phone)}${fld("Email","company.email",X.company?.email)}${fld("主色（頁首）","theme.main",X.theme?.main||"#1d1b26","color")}${fld("重點色","theme.accent",X.theme?.accent||"#ff5a3c","color")}</div>
   <h3>報價項目</h3>${rows("items",[["name","項目","text",12],["desc","說明","text",12],["qty","數量","number",5],["unit","單位","text",4],["price","單價","number",7]],X.items||[])}
   <h3>優惠與稅</h3><div class="grid">${fld("優惠名稱","discount.label",X.discount?.label)}${fld("優惠金額","discount.amount",X.discount?.amount,"number")}${fld("稅率（0.05 = 5%）","taxRate",X.taxRate,"number",'step="0.01"')}</div>
   <h3>付款期別</h3>${rows("payments",[["name","期別","text",7],["pct","比例 %","number",5],["due","日期","date",9],["paid","已收款","checkbox",4]],X.payments||[])}
