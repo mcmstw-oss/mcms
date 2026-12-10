@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>專案報價與進度</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  工作文件，給客戶看：清楚、溫暖、可信
+   IDEA   一卷電影底片：頂部是底片條，報價與進度像兩格分開的畫面
+   PICTURE 進度頁：完成率圓環＋甘特圖；報價頁：一張排版整齊的報價單
+   COLOUR 白底、墨色、底片紅 #ff5a3c 為重點，藍／琥珀／青綠區分階段
+   TYPE   Noto Sans TC 900 標題 + Noto Sans TC 內文
+   LAYOUT 頂部深色條含分頁與模式切換；編輯面板在上、即時預覽在下；手機堆疊 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15131b);--ink:light-dark(#1d1b26,#f1eef6);--mut:light-dark(#5f5b6e,#a9a4b8);--line:light-dark(#e6e3ec,#2d2a37);--soft:light-dark(#f5f3f8,#1e1b26);--film:#1d1b26;--acc:#ff5a3c;--c1:#7d86a8;--c2:#2f6fde;--c3:#e89a0c;--c4:#14a085;--c5:#c2449a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:900;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 20px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.top{background:var(--film);color:#f4f1f8;position:relative;padding:22px max(5vw,16px) 0}
+.top::before{content:"";position:absolute;left:0;right:0;top:6px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 10px,#3b3748 10px 24px,transparent 24px 34px)}
+.tophd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;padding-top:6px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:#ffb3a3;font-size:15px;margin-bottom:6px}
+.top h1{font-size:clamp(26px,3.6vw,40px)}
+.client{color:#cfc9dc;margin-top:4px}
+.mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#2c2938;border-radius:10px;padding:3px}
+.seg button{background:transparent;border:0;color:#cfc9dc;min-height:38px;padding:6px 14px}
+.seg button[aria-pressed=true]{background:#f4f1f8;color:#1d1b26;font-weight:700}
+.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+.tabs a{flex:none;color:#cfc9dc;text-decoration:none;padding:12px 20px;border-radius:10px 10px 0 0;font-weight:700;min-height:44px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs a:hover{color:#fff}.tabs a[aria-current=page]:hover{color:var(--ink)}
+.view[hidden]{display:none}
+.kpiband{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.ring{width:clamp(124px,15vw,160px);aspect-ratio:1;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:clamp(28px,3.6vw,38px);font-weight:900;line-height:1}
+.ring b small{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:16px 24px}
+.kpi span{display:block;font-size:13px;color:var(--mut)}.kpi strong{font-size:20px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin-bottom:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.gwrap{padding-top:28px}
+.gantt{--lab:14em;position:relative;border-top:1px solid var(--line)}
+.grow{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);align-items:center;min-height:38px;border-bottom:1px solid var(--line)}
+.grow .lab{padding:6px 12px 6px 0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow.ph{background:var(--soft);min-height:32px}.grow.ph .lab{font-weight:700;padding-left:8px}
+.track{position:relative;height:100%;min-height:inherit}
+.mlab{position:absolute;top:8px;font-size:13px;color:var(--mut);padding-left:6px;white-space:nowrap}
+.gl{position:absolute;top:0;bottom:0;left:var(--lab);right:0;pointer-events:none}
+.gl .m{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
+.gl .today{position:absolute;top:0;bottom:0;border-left:2px solid var(--acc)}
+.gl .today span{position:absolute;top:-26px;left:-1px;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.bar{position:absolute;top:50%;height:18px;transform:translateY(-50%);border-radius:5px;background:color-mix(in srgb,var(--c) 28%,var(--bg));overflow:hidden;min-width:6px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.bar.late{outline:2px solid var(--acc);outline-offset:1px}
+.dia{position:absolute;top:50%;width:16px;height:16px;transform:translate(-50%,-50%) rotate(45deg);background:var(--c);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--c)}
+.dia.todo{background:var(--bg)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px;margin-bottom:24px}
+.pc{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.pc h3{font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.pc p{margin:4px 0 10px;font-size:14px;color:var(--mut)}
+.meter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--c);border-radius:99px}
+.pc .meter{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.r,th.r{text-align:right}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.s-done{background:color-mix(in srgb,var(--c4) 18%,transparent);color:light-dark(#0b6e5b,#5fd3b8)}
+.s-doing{background:color-mix(in srgb,var(--c2) 18%,transparent);color:light-dark(#1f56b5,#8db4ff)}
+.s-todo{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--mut)}
+.s-late{background:color-mix(in srgb,var(--acc) 18%,transparent);color:light-dark(#c23a1d,#ff9a85)}
+.pg{display:flex;align-items:center;gap:8px}.pg .meter{flex:1;min-width:50px}
+.desc{display:block;font-size:14px;color:var(--mut)}
+.sheet{border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,36px);background:var(--bg)}
+.qhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:8px}
+.qhead h2{font-size:clamp(26px,3vw,34px)}
+.qhead dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0;font-size:15px}
+.qhead dt{color:var(--mut)}.qhead dd{margin:0;text-align:right}
+.quote{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:12px}
+.tot{border-radius:12px;padding:18px;background:var(--soft)}
+.tot div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.tot .grand{border-top:2px solid var(--ink);margin-top:8px;padding-top:12px;font-weight:900;font-size:22px}
+.pay{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.pay li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.pay small{color:var(--mut);font-size:13px}
+.terms{padding-left:1.2em;color:var(--mut);margin:8px 0 0}
+.terms li{margin-bottom:4px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:24px;padding-top:14px;color:var(--mut);font-size:14px}
+.scroll{overflow-x:auto}
+.ed{background:light-dark(#fff6f2,#241a1a);border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:14px;padding:18px;margin-bottom:28px}
+.ed h3{font-size:18px;margin:18px 0 8px}.ed h3:first-child{margin-top:0}
+.ed .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px 16px}
+.ed label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+.ed table td,.ed table th{padding:4px;border:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:8px;padding:7px 9px;min-height:40px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+textarea{min-height:120px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+button.x{min-height:40px;padding:4px 10px;color:var(--mut)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.savebar{position:sticky;bottom:0;z-index:5;display:none;gap:10px;align-items:center;flex-wrap:wrap;padding:10px max(5vw,16px);background:var(--film);color:#f4f1f8}
+.editing .savebar{display:flex}
+.savebar span{flex:1;font-size:14px}
+body.wait main,body.wait .tabs{display:none}
+.empty{padding:48px max(5vw,16px);color:var(--mut);display:none}body.wait .empty{display:block}
+.notice{font-size:13px;color:#9d97ad;padding:6px 0 0}
+@media(max-width:860px){.quote{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.gantt{--lab:7.5em}.grow .lab{font-size:13px}.kpiband{grid-template-columns:minmax(0,1fr)}.ring{margin:0 auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.qhead{grid-template-columns:minmax(0,1fr)}.qhead dd{text-align:left}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left;flex:none}.stack td:first-child{display:block;text-align:left}.stack td:first-child::before{display:none}.stack .pg{flex:1;max-width:60%}}
+@media(prefers-reduced-motion:no-preference){.ring circle.v{transition:stroke-dashoffset .9s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="tophd">
+      <div>
+        <div class="brand"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="5" width="24" height="17" rx="4" fill="#ff5a3c"/><circle cx="13" cy="13.5" r="5.2" fill="#1d1b26"/><circle cx="13" cy="13.5" r="2.4" fill="#ffb3a3"/><rect x="5" y="2" width="7" height="4" rx="1.5" fill="#ff5a3c"/></svg><span id="coName">回憶製造機</span></div>
+        <h1 id="title">專案</h1>
+        <div class="client" id="client"></div>
+      </div>
+      <div class="mode" id="modeBox" hidden>
+        <div class="seg" role="group" aria-label="檢視模式"><button id="mView" aria-pressed="true">客戶檢視</button><button id="mEdit" aria-pressed="false">編輯模式</button></div>
+      </div>
+    </div>
+    <div class="notice" id="notice">載入中…</div>
+    <nav class="tabs" aria-label="分頁"><a href="#quote" id="tQuote">報價單</a><a href="#progress" id="tProg">專案進度</a></nav>
+  </div>
+</header>
+
+<p class="empty" id="empty">正在載入最新的報價與進度…</p>
+<main>
+<section class="view band" id="vQuote"><div class="wrap">
+  <div id="edQuote"></div>
+  <article class="sheet">
+    <div class="qhead">
+      <div><h2>報價單</h2><div class="desc" id="qProj"></div></div>
+      <dl id="qMeta"></dl>
+    </div>
+    <div class="quote">
+      <div class="scroll"><table class="stack" id="qTable"></table></div>
+      <div><div class="tot" id="tot"></div><ul class="pay" id="pay"></ul></div>
+    </div>
+    <h3 style="font-size:17px;margin-top:24px">說明與條款</h3>
+    <ol class="terms" id="terms"></ol>
+    <div class="foot" id="foot"></div>
+  </article>
+</div></section>
+
+<section class="view" id="vProg" hidden>
+  <div class="band"><div class="wrap">
+    <div id="edProg"></div>
+    <div class="kpiband"><div class="ring" id="ring"></div><div><h2 id="schTitle">專案進度</h2><p class="sub" id="schSub"></p><div class="kpis" id="kpis"></div></div></div>
+    <div class="scroll gwrap"><div class="legend" id="legend"></div><div class="gantt" id="gantt"></div></div>
+  </div></div>
+  <div class="band" style="background:var(--soft)"><div class="wrap">
+    <h2>各階段完成率</h2>
+    <p class="sub">完成率依各任務工作天數加權計算。</p>
+    <div class="phases" id="phases"></div>
+    <div class="scroll"><table class="stack" id="taskTable"></table></div>
+  </div></div>
+</section>
+</main>
+<div class="savebar"><span id="saveMsg">編輯中</span><button id="undo">放棄變更</button><button class="pri" id="save">儲存</button><button id="exp">下載客戶版 HTML</button></div>
+
+<script>
+{
+const SAMPLE={"company": {"name": "回憶製造機", "phone": "02-2555-0123", "email": "hello@example.com", "taxId": "12345678"}, "project": "婚禮紀錄影片與相本", "client": "陳先生與林小姐", "quoteNo": "Q-2026-1102", "quoteDate": "2026-11-02", "validDays": 30, "start": "2026-11-02", "end": "2027-02-26", "phases": [{"id": "p1", "name": "籌備規劃", "color": "c1"}, {"id": "p2", "name": "拍攝", "color": "c2"}, {"id": "p3", "name": "後製", "color": "c3"}, {"id": "p4", "name": "交付", "color": "c4"}], "tasks": [{"name": "需求訪談", "phase": "p1", "owner": "企劃", "start": "2026-11-02", "end": "2026-11-06", "progress": 100}, {"name": "簽約與訂金", "phase": "p1", "owner": "企劃", "start": "2026-11-09", "end": "2026-11-13", "progress": 100}, {"name": "拍攝腳本與場勘", "phase": "p1", "owner": "導演", "start": "2026-11-16", "end": "2026-11-27", "progress": 100}, {"name": "前導影片拍攝", "phase": "p2", "owner": "攝影師", "start": "2026-12-05", "end": "2026-12-07", "progress": 100}, {"name": "前導影片剪輯", "phase": "p2", "owner": "剪輯師", "start": "2026-12-08", "end": "2026-12-24", "progress": 40}, {"name": "婚禮當日拍攝", "phase": "p2", "owner": "攝影團隊", "start": "2027-01-16", "end": "2027-01-16", "progress": 0, "milestone": true}, {"name": "精華 MV 剪輯", "phase": "p3", "owner": "剪輯師", "start": "2027-01-18", "end": "2027-02-01", "progress": 0}, {"name": "挑片與修圖", "phase": "p3", "owner": "修圖師", "start": "2027-01-18", "end": "2027-02-05", "progress": 0}, {"name": "相本排版與確認", "phase": "p3", "owner": "設計師", "start": "2027-02-06", "end": "2027-02-16", "progress": 0}, {"name": "相本印製", "phase": "p4", "owner": "設計師", "start": "2027-02-17", "end": "2027-02-24", "progress": 0}, {"name": "成果交付", "phase": "p4", "owner": "企劃", "start": "2027-02-26", "end": "2027-02-26", "progress": 0, "milestone": true}], "items": [{"name": "前導影片（Love Story）", "desc": "2–3 分鐘，含腳本、半日外拍", "qty": 1, "unit": "式", "price": 28000}, {"name": "婚禮當日動態錄影", "desc": "雙機 8 小時，含收音", "qty": 1, "unit": "式", "price": 36000}, {"name": "婚禮當日平面攝影", "desc": "8 小時，精修 80 張", "qty": 1, "unit": "式", "price": 22000}, {"name": "精華 MV 剪輯", "desc": "3–5 分鐘，含配樂授權", "qty": 1, "unit": "支", "price": 12000}, {"name": "主相本", "desc": "30×30 cm，20 頁", "qty": 1, "unit": "本", "price": 9800}, {"name": "父母本", "desc": "20×20 cm，20 頁", "qty": 2, "unit": "本", "price": 3500}, {"name": "雲端相簿與原檔交付", "desc": "保存一年", "qty": 1, "unit": "式", "price": 0}], "discount": {"label": "套裝優惠", "amount": 6800}, "taxRate": 0.05, "payments": [{"name": "訂金", "pct": 30, "due": "2026-11-13", "paid": true}, {"name": "第二期", "pct": 40, "due": "2027-01-16", "paid": false}, {"name": "尾款", "pct": 30, "due": "2027-02-26", "paid": false}], "terms": ["報價有效期限 30 天，簽約後開始排程。", "影片含 2 次修改，超過次數每次另計 NT$ 2,000。", "拍攝地點超出雙北，交通與住宿實報實銷。", "因不可抗力需改期，訂金可保留一年。", "成品版權歸客戶所有，本工作室得以作品集形式展示（可申請不公開）。", "以上金額為新台幣，含 5% 營業稅。"], "updated": "2026-12-10", "publicId": "ini2m0eti5"};
+const PUB="https://mcmstw-oss.github.io/mcms/";
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]).join("");
+const COLORS=[["c1","灰藍"],["c2","藍"],["c3","琥珀"],["c4","青綠"],["c5","桃紅"]];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd=s=>{const [y,m,d]=String(s||"").split("-").map(Number);return new Date(y||2000,(m||1)-1,d||1)};
+const day=864e5;
+const md=s=>{const d=pd(s);return (d.getMonth()+1)+"/"+d.getDate()};
+const ymd=s=>{const d=pd(s);return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const money=n=>"NT$ "+Math.round(+n||0).toLocaleString("zh-TW");
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const now=new Date();const T=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+
+let P=clone(SAMPLE),D=null,source="sample",canEdit=false,editing=false,dirty=false,ref=null,saving=false;
+const cur=()=>editing&&D?D:P;
+
+/* ---------- calculations ---------- */
+const dur=t=>Math.max(1,(pd(t.end)-pd(t.start))/day+1);
+const prog=t=>Math.min(100,Math.max(0,+t.progress||0));
+const status=t=>prog(t)>=100?["done","完成"]:(pd(t.end)<T?["late","延遲"]:(prog(t)>0||pd(t.start)<=T?["doing","進行中"]:["todo","未開始"]));
+const wsum=a=>{const w=a.reduce((s,t)=>s+dur(t),0);return w?a.reduce((s,t)=>s+dur(t)*prog(t),0)/w:0};
+function money3(X){const items=X.items||[];const sub=items.reduce((s,i)=>s+(+i.qty||0)*(+i.price||0),0);const disc=+(X.discount?.amount||0);const net=sub-disc;const tax=Math.round(net*(+X.taxRate||0));const total=net+tax;const pays=(X.payments||[]).map(p=>({...p,amt:Math.round(total*(+p.pct||0)/100)}));return {items,sub,disc,tax,total,pays,paid:pays.filter(p=>p.paid).reduce((s,p)=>s+p.amt,0)}}
+
+/* ---------- client views ---------- */
+function renderHead(X){
+  document.title=(X.project||"專案")+"｜報價與進度";
+  $("title").textContent=X.project||"專案";
+  $("client").textContent="客戶："+(X.client||"");
+  $("coName").textContent=X.company?.name||"回憶製造機";
+}
+function renderQuote(X){
+  const m=money3(X);const vd=pd(X.quoteDate);vd.setDate(vd.getDate()+(+X.validDays||30));
+  $("qProj").textContent=(X.project||"")+"・"+(X.client||"");
+  $("qMeta").innerHTML=[["單號",esc(X.quoteNo)],["報價日",ymd(X.quoteDate)],["有效至",ymd(iso(vd))]].map(([a,b])=>`<dt>${a}</dt><dd class="num">${b}</dd>`).join("");
+  $("qTable").innerHTML=`<thead><tr><th>項目</th><th class="r">數量</th><th class="r">單價</th><th class="r">小計</th></tr></thead><tbody>`+
+    m.items.map(i=>{const st=(+i.qty||0)*(+i.price||0);return `<tr><td><b>${esc(i.name)}</b><span class="desc">${esc(i.desc)}</span></td><td class="r num">${esc(i.qty)} ${esc(i.unit)}</td><td class="r num">${+i.price?money(i.price):"贈送"}</td><td class="r num">${st?money(st):"—"}</td></tr>`}).join("")+`</tbody>`;
+  $("tot").innerHTML=`<div><span>小計</span><span class="num">${money(m.sub)}</span></div>${m.disc?`<div><span>${esc(X.discount.label||"折扣")}</span><span class="num">− ${money(m.disc)}</span></div>`:""}<div><span>營業稅 ${Math.round((+X.taxRate||0)*1000)/10}%</span><span class="num">${money(m.tax)}</span></div><div class="grand"><span>總計</span><span class="num">${money(m.total)}</span></div>`;
+  $("pay").innerHTML=m.pays.map(p=>`<li><b>${esc(p.name)}・${esc(p.pct)}%</b><b class="num">${money(p.amt)}</b><small>${p.paid?"已於 ":"應付日 "}${ymd(p.due)}</small><span><span class="chip ${p.paid?"s-done":"s-todo"}">${p.paid?"已收款":"未付款"}</span></span></li>`).join("");
+  $("terms").innerHTML=(X.terms||[]).filter(t=>t.trim()).map(t=>`<li>${esc(t)}</li>`).join("");
+  const c=X.company||{};
+  $("foot").innerHTML=`<span><b>${esc(c.name)}</b>　統一編號 ${esc(c.taxId)}</span><span>電話 ${esc(c.phone)}・${esc(c.email)}</span>`;
+}
+function renderProg(X){
+  const tasks=X.tasks||[],phases=X.phases||[];const ph={};phases.forEach(p=>ph[p.id]=p);
+  const col=id=>"var(--"+(ph[id]?.color||"c1")+")";
+  const pct=Math.round(wsum(tasks));const m=money3(X);
+  const C=2*Math.PI*44;
+  $("ring").innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="color-mix(in srgb,var(--ink) 10%,transparent)" stroke-width="9"/><circle class="v" cx="50" cy="50" r="44" fill="none" stroke="#ff5a3c" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><b><span class="num">${pct}%</span><small>整體完成率</small></b>`;
+  const left=Math.ceil((pd(X.end)-T)/day);
+  const open=tasks.filter(t=>prog(t)<100).sort((a,b)=>pd(a.start)-pd(b.start));
+  const next=open.find(t=>t.milestone)||open[0];
+  const lateN=tasks.filter(t=>status(t)[0]==="late").length;
+  $("schTitle").textContent=lateN?`有 ${lateN} 項任務延遲`:`進度正常，預計 ${md(X.end)} 交付`;
+  $("schSub").textContent=`專案期間 ${ymd(X.start)} – ${ymd(X.end)}`+(X.updated?`・最後更新 ${ymd(X.updated)}`:"");
+  $("kpis").innerHTML=[["任務完成",tasks.filter(t=>prog(t)>=100).length+" / "+tasks.length+" 項"],[left>=0?"距離交付":"已超過交付",Math.abs(left)+" 天"],["下個里程碑",next?esc(next.name)+" "+md(next.start):"全部完成"],["已收款",Math.round(m.total?m.paid/m.total*100:0)+"%"]].map(([a,b])=>`<div class="kpi"><span>${a}</span><strong class="num">${b}</strong></div>`).join("");
+  const t0=pd(X.start),t1=pd(X.end),span=Math.max(1,(t1-t0)/day+1);
+  const Xp=d=>Math.min(100,Math.max(0,((typeof d==="string"?pd(d):d)-t0)/day/span*100));
+  const months=[];let mm=new Date(t0.getFullYear(),t0.getMonth(),1);
+  while(mm<=t1&&months.length<36){months.push(new Date(mm));mm=new Date(mm.getFullYear(),mm.getMonth()+1,1)}
+  let g=`<div class="grow"><div class="lab"></div><div class="track">${months.map((d,i)=>{const x=Xp(d<t0?t0:d);return x<94?`<span class="mlab" style="left:${x}%">${i===0||d.getMonth()===0?d.getFullYear()+"/":""}${d.getMonth()+1} 月</span>`:""}).join("")}</div></div>`;
+  phases.forEach(p=>{const ts=tasks.filter(t=>t.phase===p.id);if(!ts.length)return;
+    g+=`<div class="grow ph"><div class="lab">${esc(p.name)}</div><div class="track"></div></div>`;
+    g+=ts.map(t=>{const s=status(t)[0];const tip=esc(t.name+"："+md(t.start)+(t.end!==t.start?"–"+md(t.end):"")+"，"+prog(t)+"%");
+      const mark=t.milestone?`<span class="dia ${prog(t)>=100?"":"todo"}" style="--c:${col(t.phase)};left:${Xp(t.start)+50/span}%" title="${tip}"></span>`
+       :`<span class="bar ${s==="late"?"late":""}" style="--c:${col(t.phase)};left:${Xp(t.start)}%;width:${Math.max(0,Xp(new Date(pd(t.end).getTime()+day))-Xp(t.start))}%" title="${tip}"><i style="width:${prog(t)}%"></i></span>`;
+      return `<div class="grow"><div class="lab" title="${esc(t.name)}">${esc(t.name)}</div><div class="track">${mark}</div></div>`}).join("")});
+  g+=`<div class="gl">${months.slice(1).map(d=>`<span class="m" style="left:${Xp(d)}%"></span>`).join("")}${T>=t0&&T<=t1?`<span class="today" style="left:${Xp(T)}%"><span>今天 ${T.getMonth()+1}/${T.getDate()}</span></span>`:""}</div>`;
+  $("gantt").innerHTML=g;
+  $("legend").innerHTML=phases.map(p=>`<span><i style="background:${col(p.id)}"></i>${esc(p.name)}</span>`).join("")+`<span><i style="background:var(--acc);width:2px"></i>今天</span><span><i style="outline:2px solid var(--acc)"></i>延遲</span>`;
+  $("phases").innerHTML=phases.map(p=>{const ts=tasks.filter(t=>t.phase===p.id);if(!ts.length)return"";const v=Math.round(wsum(ts));
+    const a=ts.map(t=>pd(t.start)).sort((x,y)=>x-y)[0],b=ts.map(t=>pd(t.end)).sort((x,y)=>y-x)[0];
+    return `<div class="pc"><h3><span>${esc(p.name)}</span><span class="num">${v}%</span></h3><p>${a.getMonth()+1}/${a.getDate()} – ${b.getMonth()+1}/${b.getDate()}・${ts.length} 項任務</p><div class="meter"><i style="--c:${col(p.id)};width:${v}%"></i></div></div>`}).join("");
+  $("taskTable").innerHTML=`<thead><tr><th>任務</th><th>階段</th><th>負責</th><th>期間</th><th>狀態</th><th>進度</th></tr></thead><tbody>`+
+    tasks.map(t=>{const [s,l]=status(t);return `<tr><td><b>${esc(t.name)}</b>${t.milestone?'<span class="desc">里程碑</span>':""}</td><td>${esc(ph[t.phase]?.name)}</td><td>${esc(t.owner)}</td><td class="num">${md(t.start)}${t.end!==t.start?" – "+md(t.end):""}</td><td><span class="chip s-${s}">${l}</span></td><td><div class="pg"><div class="meter"><i style="--c:${col(t.phase)};width:${prog(t)}%"></i></div><span class="num">${prog(t)}%</span></div></td></tr>`}).join("")+`</tbody>`;
+}
+function renderAll(){const X=cur();renderHead(X);renderQuote(X);renderProg(X)}
+
+/* ---------- editor ---------- */
+const inp=(path,v,type="text",extra="")=>type==="checkbox"?`<input type="checkbox" data-p="${path}" ${v?"checked":""} ${extra}>`:`<input type="${type}" data-p="${path}" value="${esc(v)}" ${extra}>`;
+const fld=(label,path,v,type,extra)=>`<label>${label}${inp(path,v,type,extra)}</label>`;
+function rows(key,cols,list){
+  return `<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>${list.map((r,i)=>`<tr>${cols.map(([k,,type,w,opts])=>`<td style="min-width:${w||6}em">${type==="select"?`<select data-p="${key}.${i}.${k}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${r[k]===v?"selected":""}>${esc(l)}</option>`).join("")}</select>`:inp(`${key}.${i}.${k}`,r[k],type,type==="number"?'inputmode="decimal" step="any"':"")}</td>`).join("")}<td><button class="x" data-del="${key}.${i}" aria-label="刪除這列">刪除</button></td></tr>`).join("")}</tbody></table></div><button data-add="${key}">＋ 新增一列</button>`;
+}
+function renderEditors(){
+  if(!editing){$("edQuote").innerHTML="";$("edProg").innerHTML="";return}
+  const X=D;
+  $("edQuote").innerHTML=`<div class="ed"><h3>客戶網址</h3><p class="desc" style="overflow-wrap:anywhere">${X.publicId?esc(PUB+X.publicId+".html")+"（按「下載客戶版 HTML」後，把檔案上傳到 GitHub 的 mcms repo 即可更新）":"第一次儲存後會產生專屬網址。"}</p><h3>基本資料</h3><div class="grid">${fld("專案名稱","project",X.project)}${fld("客戶","client",X.client)}${fld("報價單號","quoteNo",X.quoteNo)}${fld("報價日","quoteDate",X.quoteDate,"date")}${fld("有效天數","validDays",X.validDays,"number")}${fld("工作室名稱","company.name",X.company?.name)}${fld("統一編號","company.taxId",X.company?.taxId)}${fld("電話","company.phone",X.company?.phone)}${fld("Email","company.email",X.company?.email)}</div>
+  <h3>報價項目</h3>${rows("items",[["name","項目","text",12],["desc","說明","text",12],["qty","數量","number",5],["unit","單位","text",4],["price","單價","number",7]],X.items||[])}
+  <h3>優惠與稅</h3><div class="grid">${fld("優惠名稱","discount.label",X.discount?.label)}${fld("優惠金額","discount.amount",X.discount?.amount,"number")}${fld("稅率（0.05 = 5%）","taxRate",X.taxRate,"number",'step="0.01"')}</div>
+  <h3>付款期別</h3>${rows("payments",[["name","期別","text",7],["pct","比例 %","number",5],["due","日期","date",9],["paid","已收款","checkbox",4]],X.payments||[])}
+  <h3>說明與條款（一行一條）</h3><textarea data-p="termsText" aria-label="說明與條款">${esc((X.terms||[]).join("\n"))}</textarea></div>`;
+  $("edProg").innerHTML=`<div class="ed"><h3>專案期間</h3><div class="grid">${fld("開始","start",X.start,"date")}${fld("結束","end",X.end,"date")}</div>
+  <h3>階段</h3>${rows("phases",[["name","階段名稱","text",10],["color","顏色","select",7,COLORS]],X.phases||[])}
+  <h3>任務</h3>${rows("tasks",[["name","任務","text",11],["phase","階段","select",8,(X.phases||[]).map(p=>[p.id,p.name])],["owner","負責","text",6],["start","開始","date",9],["end","結束","date",9],["progress","進度 %","number",5],["milestone","里程碑","checkbox",4]],X.tasks||[])}</div>`;
+}
+function setPath(o,path,v){const ks=path.split(".");let t=o;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(t[k]==null)t[k]={};t=t[k]}t[ks.at(-1)]=v}
+function mark(t){dirty=true;$("saveMsg").textContent=t||"有尚未儲存的變更";$("save").disabled=false}
+document.addEventListener("input",e=>{const p=e.target.dataset?.p;if(!p||!D)return;let v=e.target.type==="checkbox"?e.target.checked:e.target.value;
+  if(e.target.type==="number")v=v===""?0:+v;
+  if(p==="termsText")D.terms=v.split("\n");else setPath(D,p,v);
+  mark();renderAll()});
+document.addEventListener("change",e=>{if(e.target.dataset?.p?.startsWith("phases.")&&D)renderEditors()});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-add]"),d=e.target.closest("[data-del]");if(!D||!(a||d))return;
+  if(a){const k=a.dataset.add;const L=D[k]=D[k]||[];
+    const blank={items:{name:"新項目",desc:"",qty:1,unit:"式",price:0},payments:{name:"新期別",pct:0,due:iso(T),paid:false},phases:{id:"p"+Date.now().toString(36),name:"新階段",color:"c2"},tasks:{name:"新任務",phase:(D.phases||[])[0]?.id||"",owner:"",start:iso(T),end:iso(T),progress:0}}[k];L.push(blank)}
+  else{const [k,i]=d.dataset.del.split(".");D[k].splice(+i,1)}
+  mark();renderEditors();renderAll()});
+
+function setMode(ed){
+  if(ed&&!canEdit)return;
+  if(!ed&&dirty&&D){$("saveMsg").textContent="請先儲存或放棄變更";return}
+  editing=ed;if(ed&&!D)D=clone(P);
+  document.body.classList.toggle("editing",ed);
+  $("mView").setAttribute("aria-pressed",String(!ed));$("mEdit").setAttribute("aria-pressed",String(ed));
+  renderEditors();renderAll();
+}
+$("mView").addEventListener("click",()=>setMode(false));
+$("mEdit").addEventListener("click",()=>setMode(true));
+$("undo").addEventListener("click",()=>{D=clone(P);dirty=false;$("saveMsg").textContent="已放棄變更";renderEditors();renderAll()});
+$("save").addEventListener("click",async()=>{if(!ref||saving)return;saving=true;$("save").disabled=true;$("saveMsg").textContent="儲存中…";
+  try{D.terms=(D.terms||[]).filter(t=>t.trim());D.updated=iso(T);if(!D.publicId)D.publicId=rid();await ref.set(clone(D));P=clone(D);dirty=false;$("saveMsg").textContent="已儲存，客戶重新整理後就會看到。";renderEditors();renderAll()}
+  catch(err){$("saveMsg").textContent="儲存失敗："+(err?.message||err);$("save").disabled=false}
+  saving=false});
+
+/* ---------- export static client page ---------- */
+const ROUTER='{const r=()=>{const p=location.hash==="#progress";document.getElementById("vQuote").hidden=p;document.getElementById("vProg").hidden=!p;document.getElementById("tQuote").setAttribute("aria-current",p?"false":"page");document.getElementById("tProg").setAttribute("aria-current",p?"page":"false")};addEventListener("hashchange",r);r()}';
+function buildExport(){
+  const wasE=editing;editing=false;renderEditors();renderAll();
+  const h=document.documentElement.cloneNode(true);
+  if(wasE){editing=true;renderEditors();renderAll()}
+  h.removeAttribute("data-theme");
+  h.querySelectorAll("script,#modeBox,.savebar,#empty,#notice,#edQuote,#edProg,meta[name='claude:search']").forEach(n=>n.remove());
+  const b=h.querySelector("body");b.removeAttribute("class");
+  const sc=document.createElement("script");sc.textContent=ROUTER;b.appendChild(sc);
+  return "<!DOCTYPE html>\n"+h.outerHTML;
+}
+$("exp").addEventListener("click",async()=>{
+  if(dirty){$("saveMsg").textContent="請先儲存，再下載客戶版。";return}
+  const html=buildExport();if(!P.publicId){$("saveMsg").textContent="請先儲存一次，產生客戶網址。";return}
+  const name=String(P.publicId).replace(/[^a-z0-9]/g,"")+".html";
+  try{const dl=await window.claude?.use?.("downloads");if(!dl)throw 0;await dl.save({filename:name,data:new Blob([html],{type:"text/html"})});$("saveMsg").textContent="已下載 "+name+"，上傳到 GitHub mcms repo 後，約 1 分鐘客戶網址就會更新。"}
+  catch(e){if(e?.code==="declined"){$("saveMsg").textContent="已取消下載。";return}try{await navigator.clipboard.writeText(html);$("saveMsg").textContent="無法下載，已改為複製 HTML 到剪貼簿。"}catch(e2){$("saveMsg").textContent="下載被取消。"}}
+});
+
+/* ---------- routing ---------- */
+function route(){const v=location.hash==="#progress"?"progress":"quote";
+  $("vQuote").hidden=v!=="quote";$("vProg").hidden=v!=="progress";
+  $("tQuote").toggleAttribute("aria-current",v==="quote");$("tProg").toggleAttribute("aria-current",v==="progress");
+  if(v==="quote")$("tQuote").setAttribute("aria-current","page");else $("tProg").setAttribute("aria-current","page");}
+addEventListener("hashchange",route);route();
+renderAll();
+$("notice").textContent="";
+const show=()=>document.body.classList.remove("wait");
+const fail=t=>{$("empty").textContent=t};
+
+show();
+}
+</script>
+</body>
+</html>
